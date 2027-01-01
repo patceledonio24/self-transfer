@@ -1,0 +1,27 @@
+services:
+  app:
+    build: .
+    image: self-transfer
+    restart: unless-stopped
+    stop_grace_period: 60s
+    ports:
+      # Localhost only: Tailscale Serve is the way in.
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+    environment:
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-}
+      TZ: ${TZ:-UTC}
+      MAX_UPLOAD_GB: ${MAX_UPLOAD_GB:-200}
+    volumes:
+      - type: bind
+        source: ${LIBRARY_PATH:?Set LIBRARY_PATH in .env}
+        target: /library
+        bind: { create_host_path: false }
+      - type: bind
+        source: ${IMPORT_PATH:?Set IMPORT_PATH in .env}
+        target: /import
+        read_only: true
+        bind: { create_host_path: false }
+      - data:/data
+
+volumes:
+  data:
